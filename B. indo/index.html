@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Contoh Soal B indo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        if (navigator.userAgent.includes('Chrome/')) {
+            document.documentElement.classList.add('liquid');
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #06070c;
+            --text: #e8ebf7;
+            --text-soft: rgba(232, 235, 247, 0.72);
+            --muted: rgba(232, 235, 247, 0.4);
+            --tint: 0.15;
+            --edge: 0.65;
+            --tint-a: 0.1;
+            --tint-b: 0.03;
+            --glass-edge: rgba(255, 255, 255, calc(0.14 * var(--edge)));
+            --glass-rim: rgba(255, 255, 255, calc(0.32 * var(--edge)));
+            --glass-rim-low: rgba(255, 255, 255, calc(0.08 * var(--edge)));
+            --glass-glow: rgba(140, 170, 255, 0.07);
+            --glass-sheen: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+            --chip: rgba(255, 255, 255, 0.05);
+            --chip-hover: rgba(255, 255, 255, 0.12);
+            --chip-edge: rgba(255, 255, 255, 0.1);
+            --accent: #7aa2ff;
+            --thumb: rgba(255, 255, 255, 0.14);
+            --focus: rgba(122, 162, 255, 0.3);
+            --success-bg: rgba(34, 197, 94, 0.14);
+            --success-border: rgba(34, 197, 94, 0.55);
+            --success-text: #86efac;
+            --error-bg: rgba(239, 68, 68, 0.14);
+            --error-border: rgba(239, 68, 68, 0.55);
+            --error-text: #fca5a5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Geist', -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Background ASCII Canvas */
+        canvas.field {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            touch-action: none;
+            z-index: 0;
+            font-family: 'Geist Mono', ui-monospace, Menlo, monospace;
+        }
+
+        /* Glass Material */
+        .glass {
+            isolation: isolate;
+            background: linear-gradient(135deg, rgba(255, 255, 255, calc(var(--tint-a) * var(--tint))), rgba(255, 255, 255, calc(var(--tint-b) * var(--tint))));
+            border: 1px solid var(--glass-edge);
+            box-shadow:
+                inset 1px 1px 0 var(--glass-rim),
+                inset -1px -1px 0 var(--glass-rim-low),
+                inset 0 0 24px var(--glass-glow),
+                var(--glass-shadow);
+            backdrop-filter: blur(var(--blur, 10px)) saturate(180%);
+            -webkit-backdrop-filter: blur(var(--blur, 10px)) saturate(180%);
+            transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
+            position: relative;
+        }
+
+        html.liquid .glass {
+            backdrop-filter: url(#liquid-glass) blur(var(--blur, 10px)) saturate(180%);
+        }
+
+        .glass::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: linear-gradient(180deg, var(--glass-sheen), transparent 48%);
+            pointer-events: none;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Top Bar: Species Switcher */
+        .top-bar {
+            position: fixed;
+            z-index: 30;
+            top: max(18px, env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .choices {
+            display: flex;
+            gap: 2px;
+            padding: 4px;
+            border-radius: 999px;
+            --blur: 8px;
+            max-width: calc(100vw - 32px);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .choices::-webkit-scrollbar { display: none; }
+
+        .thumb {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 32px;
+            border-radius: 999px;
+            background: var(--thumb);
+            box-shadow: inset 0 1px 0 var(--glass-rim), 0 2px 8px rgba(0, 0, 0, 0.12);
+            transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .choice-btn {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 32px;
+            padding: 0 13px 0 11px;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.3s;
+        }
+
+        .choice-btn:hover { color: var(--text-soft); }
+        .choice-btn[aria-checked="true"] { color: var(--text); }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Stage */
+        .stage {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 76px 16px 40px;
+            pointer-events: none;
+        }
+
+        .stage > * {
+            pointer-events: auto;
+        }
+
+        /* Start Screen */
+        .start-box {
+            text-align: center;
+            padding: 40px 36px;
+            border-radius: 24px;
+            width: min(460px, 100%);
+            --blur: 14px;
+            animation: fadeUp 0.4s ease-out;
+        }
+
+        .start-title {
+            font-family: 'Geist', -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+            font-size: clamp(26px, 5vw, 34px);
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+            color: #e8e8e8;
+            text-shadow: 0 0 6px var(--bg), 0 0 24px var(--bg);
+        }
+
+        .credit-text {
+            font-family: 'Geist Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-top: 6px;
+            margin-bottom: 28px;
+        }
+
+        .btn-start {
+            background: rgba(232, 235, 247, 0.92);
+            color: #06070c;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-start:hover {
+            background: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(255, 255, 255, 0.25);
+        }
+
+        /* Quiz Container */
+        .quiz-card {
+            width: min(740px, 100%);
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+            border-radius: 24px;
+            padding: 24px;
+            --blur: 14px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--chip-edge) transparent;
+            animation: fadeUp 0.35s ease-out;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .quiz-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .pill-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            font-family: 'Geist Mono', monospace;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--chip);
+            border: 1px solid var(--chip-edge);
+            color: var(--text-soft);
+        }
+
+        .pill-accent {
+            color: var(--accent);
+            border-color: rgba(122, 162, 255, 0.3);
+            background: rgba(122, 162, 255, 0.1);
+        }
+
+        .chip-btn {
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--chip);
+            border: 1px solid var(--chip-edge);
+            color: var(--text-soft);
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        .chip-btn:hover:not(:disabled) {
+            background: var(--chip-hover);
+            color: var(--text);
+        }
+        .chip-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background: var(--chip);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .passage-box {
+            background: rgba(255, 255, 255, 0.035);
+            border-left: 3px solid var(--accent);
+            padding: 12px 16px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 18px;
+        }
+
+        .passage-label {
+            font-family: 'Geist Mono', monospace;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .passage-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-soft);
+            white-space: pre-line;
+        }
+
+        .question-text {
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.55;
+            margin-bottom: 18px;
+            color: var(--text);
+            white-space: pre-line;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            background: var(--chip);
+            border: 1px solid var(--chip-edge);
+            padding: 12px 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--text);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: var(--chip-hover);
+            border-color: rgba(255, 255, 255, 0.22);
+            transform: translateX(3px);
+        }
+
+        .option-key {
+            font-family: 'Geist Mono', monospace;
+            font-size: 11px;
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .option-btn.correct {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+            color: var(--success-text);
+        }
+        .option-btn.correct .option-key {
+            background: var(--success-border);
+            color: #06070c;
+        }
+
+        .option-btn.wrong {
+            background: var(--error-bg);
+            border-color: var(--error-border);
+            color: var(--error-text);
+        }
+        .option-btn.wrong .option-key {
+            background: var(--error-border);
+            color: #06070c;
+        }
+
+        .explanation-box {
+            margin-top: 16px;
+            background: rgba(122, 162, 255, 0.08);
+            border-left: 3px solid var(--accent);
+            padding: 12px 16px;
+            border-radius: 0 12px 12px 0;
+            font-size: 13px;
+            color: var(--text-soft);
+            line-height: 1.5;
+        }
+
+        .explanation-title {
+            font-family: 'Geist Mono', monospace;
+            font-size: 11px;
+            color: var(--accent);
+            margin-bottom: 3px;
+        }
+
+        .quiz-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid var(--chip-edge);
+        }
+
+        .shortcut-hint {
+            font-family: 'Geist Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .nav-drawer {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--chip-edge);
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .nav-dot {
+            font-family: 'Geist Mono', monospace;
+            font-size: 11px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--chip-edge);
+            background: var(--chip);
+            color: var(--text-soft);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .nav-dot.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(122, 162, 255, 0.15);
+        }
+        .nav-dot.done-correct {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+            color: var(--success-text);
+        }
+        .nav-dot.done-wrong {
+            background: var(--error-bg);
+            border-color: var(--error-border);
+            color: var(--error-text);
+        }
+
+        /* Result Screen */
+        .result-score {
+            font-family: 'Geist Mono', monospace;
+            font-size: 44px;
+            font-weight: 600;
+            color: var(--accent);
+            margin: 12px 0;
+        }
+
+        /* Bottom-left Hint */
+        .hint {
+            position: fixed;
+            left: 14px;
+            bottom: max(12px, env(safe-area-inset-bottom));
+            font-family: 'Geist Mono', monospace;
+            font-weight: 600;
+            font-size: 11px;
+            letter-spacing: 0.02em;
+            color: var(--muted);
+            user-select: none;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        @media (max-width: 640px) {
+            .quiz-card { padding: 18px; }
+            .shortcut-hint { display: none; }
+            .choice-btn { height: 30px; font-size: 12px; padding: 0 10px; }
+            .thumb { height: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SVG Liquid Glass Filter (Chromium) -->
+    <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+        <defs>
+            <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.007 0.011" numOctaves="2" seed="11" result="noise"/>
+                <feGaussianBlur in="noise" stdDeviation="2" result="blurred"/>
+                <feDisplacementMap in="SourceGraphic" in2="blurred" scale="40" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Background ASCII Canvas -->
+    <canvas class="field" id="field" aria-hidden="true"></canvas>
+
+    <!-- Top Species Switcher -->
+    <div class="top-bar">
+        <div class="choices glass" role="radiogroup" aria-label="Animal" id="species-bar">
+            <span class="thumb" id="bar-thumb"></span>
+            <button class="choice-btn" role="radio" aria-checked="true" data-species="moth" tabindex="0">
+                <span class="dot" style="background: radial-gradient(circle at 35% 30%, color-mix(in srgb, rgb(232,162,124) 50%, white), rgb(232,162,124) 70%);"></span>
+                Moth
+            </button>
+            <button class="choice-btn" role="radio" aria-checked="false" data-species="owl" tabindex="-1">
+                <span class="dot" style="background: radial-gradient(circle at 35% 30%, color-mix(in srgb, rgb(217,195,160) 50%, white), rgb(217,195,160) 70%);"></span>
+                Owl
+            </button>
+            <button class="choice-btn" role="radio" aria-checked="false" data-species="fish" tabindex="-1">
+                <span class="dot" style="background: radial-gradient(circle at 35% 30%, color-mix(in srgb, rgb(133,227,221) 50%, white), rgb(133,227,221) 70%);"></span>
+                Flying fish
+            </button>
+            <button class="choice-btn" role="radio" aria-checked="false" data-species="eagle" tabindex="-1">
+                <span class="dot" style="background: radial-gradient(circle at 35% 30%, color-mix(in srgb, rgb(230,233,242) 50%, white), rgb(230,233,242) 70%);"></span>
+                Eagle
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Stage -->
+    <main class="stage">
+        <!-- Start Screen -->
+        <section id="start-screen" class="start-box glass">
+            <h1 class="start-title">Contoh Soal B indo</h1>
+            <p class="credit-text">made by abelkerenbangetterhebat</p>
+            <button class="btn-start" onclick="startQuiz()">Start</button>
+        </section>
+
+        <!-- Quiz Screen -->
+        <section id="quiz-screen" class="quiz-card glass hidden">
+            <div class="quiz-header">
+                <div class="pill-group">
+                    <span class="pill">Soal <span id="q-num">1</span>/<span id="q-total">50</span></span>
+                    <span class="pill pill-accent" id="q-tag">Materi</span>
+                </div>
+                <div class="pill-group">
+                    <span class="pill">🔥 <span id="streak-count">0</span></span>
+                    <span class="pill">⭐ <span id="live-score">0</span></span>
+                    <button class="chip-btn" onclick="toggleNavigator()">Daftar Soal</button>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div id="passage-box" class="passage-box hidden">
+                <div class="passage-label">Teks Bacaan / Kutipan</div>
+                <div class="passage-text" id="passage-content"></div>
+            </div>
+
+            <h2 class="question-text" id="question-title"></h2>
+
+            <div class="options-list" id="options-list"></div>
+
+            <div id="explanation-box" class="explanation-box hidden">
+                <div class="explanation-title">Pembahasan</div>
+                <div id="explanation-text"></div>
+            </div>
+
+            <div class="quiz-footer">
+                <span class="shortcut-hint">1–4: Pilih • Enter: Lanjut</span>
+                <div style="display: flex; gap: 8px;">
+                    <button class="chip-btn" id="prev-btn" onclick="prevQuestion()">← Prev</button>
+                    <button class="chip-btn" id="next-btn" onclick="nextQuestion()" style="background: rgba(122,162,255,0.2); color: var(--text); border-color: rgba(122,162,255,0.4);">Next →</button>
+                </div>
+            </div>
+
+            <div id="nav-drawer" class="nav-drawer hidden">
+                <div style="font-size: 12px; color: var(--text-soft); font-weight: 500;">Navigasi Soal (1–50)</div>
+                <div class="nav-grid" id="nav-grid"></div>
+            </div>
+        </section>
+
+        <!-- Result Screen -->
+        <section id="result-screen" class="start-box glass hidden" style="width: min(500px, 100%);">
+            <h2 class="start-title" style="font-size: 26px;">Hasil Evaluasi</h2>
+            <div class="result-score" id="final-score">0 / 50</div>
+            <p id="result-msg" style="font-size: 14px; color: var(--text-soft); margin-bottom: 24px; line-height: 1.6;"></p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn-start" onclick="restartQuiz()">Ulangi</button>
+                <button class="chip-btn" onclick="reviewQuiz()" style="padding: 12px 20px; font-size: 14px;">Pembahasan</button>
+            </div>
+        </section>
+    </main>
+
+    <p class="hint">click to scatter</p>
+
+    <script>
+        /* =========================================================
+           1. GLYPH ANIMALS PROCEDURAL ASCII CANVAS ENGINE
+           ========================================================= */
+        const canvas = document.getElementById('field');
+        const ctx = canvas.getContext('2d');
+
+        const SPECIES_CONFIG = {
+            moth:  { dir: 49,  speed: 88,  color: [232, 162, 124], trail: [255, 196, 156], chars: ".:;+=*%#", flap: 2.6 },
+            owl:   { dir: 49,  speed: 68,  color: [217, 195, 160], trail: [236, 212, 170], chars: ".:;v^%8",  flap: 2.0 },
+            fish:  { dir: 131, speed: 82,  color: [133, 227, 221], trail: [120, 214, 226], chars: ".:=o*~",   flap: 1.5 },
+            eagle: { dir: 49,  speed: 85,  color: [230, 233, 242], trail: [200, 204, 226], chars: ".:=#v@",   flap: 1.2 }
+        };
+
+        let activeSpecies = 'moth';
+        let cw = 9, ch = 13, cols = 0, rows = 0;
+        let bgCanvas = document.createElement('canvas');
+        let bgCtx = bgCanvas.getContext('2d');
+        let trailGrid = [];
+        let flock = [];
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            cw = Math.max(6, Math.min(20, Math.round(w / 124 / 1.3)));
+            ch = Math.round(cw * 1.45);
+            cols = Math.ceil(w / cw);
+            rows = Math.ceil(h / ch);
+            trailGrid = new Float32Array(cols * rows);
+
+            // Cache background grid
+            bgCanvas.width = w * dpr;
+            bgCanvas.height = h * dpr;
+            bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            bgCtx.fillStyle = '#06070c';
+            bgCtx.fillRect(0, 0, w, h);
+            bgCtx.strokeStyle = 'rgba(255, 255, 255, 0.052)';
+            bgCtx.lineWidth = 1;
+            bgCtx.beginPath();
+            for (let x = 0; x <= w; x += cw) {
+                bgCtx.moveTo(x + 0.5, 0);
+                bgCtx.lineTo(x + 0.5, h);
+            }
+            for (let y = 0; y <= h; y += ch) {
+                bgCtx.moveTo(0, y + 0.5);
+                bgCtx.lineTo(w, y + 0.5);
+            }
+            bgCtx.stroke();
+
+            initFlock();
+        }
+
+        function initFlock() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const targetCount = Math.max(5, Math.min(18, Math.round((w * h) / 75000)));
+            flock = [];
+            for (let i = 0; i < targetCount; i++) {
+                const depth = 0.25 + 0.75 * Math.pow(Math.random(), 1.5);
+                const rad = (-SPECIES_CONFIG[activeSpecies].dir * Math.PI) / 180;
+                const spd = SPECIES_CONFIG[activeSpecies].speed * (0.6 + 0.4 * depth);
+                flock.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    vx: Math.cos(rad) * spd,
+                    vy: Math.sin(rad) * spd,
+                    depth,
+                    span: Math.max(40, Math.min(95, Math.min(w, h) * 0.12)) * depth,
+                    phase: Math.random() * Math.PI * 2,
+                    startled: 0,
+                    id: i
+                });
+            }
+            flock.sort((a, b) => a.depth - b.depth);
+        }
+
+        // Species Switcher UI
+        const bar = document.getElementById('species-bar');
+        const thumb = document.getElementById('bar-thumb');
+        const speciesBtns = bar.querySelectorAll('.choice-btn');
+
+        function moveThumb(btn) {
+            thumb.style.width = `${btn.offsetWidth}px`;
+            thumb.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+        }
+
+        speciesBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                speciesBtns.forEach(b => {
+                    b.setAttribute('aria-checked', 'false');
+                    b.tabIndex = -1;
+                });
+                btn.setAttribute('aria-checked', 'true');
+                btn.tabIndex = 0;
+                activeSpecies = btn.dataset.species;
+                moveThumb(btn);
+                initFlock();
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            const activeBtn = bar.querySelector('[aria-checked="true"]');
+            if (activeBtn) moveThumb(activeBtn);
+        });
+
+        document.fonts.ready.then(() => {
+            const activeBtn = bar.querySelector('[aria-checked="true"]');
+            if (activeBtn) moveThumb(activeBtn);
+        });
+
+        // Click to scatter
+        canvas.addEventListener('pointerdown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+
+            // Stamp trail burst
+            const gc = Math.floor(px / cw);
+            const gr = Math.floor(py / ch);
+            for (let dr = -4; dr <= 4; dr++) {
+                for (let dc = -4; dc <= 4; dc++) {
+                    const r = gr + dr, c = gc + dc;
+                    if (r >= 0 && r < rows && c >= 0 && c < cols && (dr * dr + dc * dc <= 16)) {
+                        trailGrid[r * cols + c] = Math.min(1.5, trailGrid[r * cols + c] + 1.2);
+                    }
+                }
+            }
+
+            // Scatter nearby animals
+            flock.forEach(a => {
+                const dx = a.x - px;
+                const dy = a.y - py;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 260 && dist > 1) {
+                    const k = 1 - dist / 260;
+                    a.vx += (dx / dist) * 380 * k * a.depth;
+                    a.vy += (dy / dist) * 380 * k * a.depth;
+                    a.startled = 0.8 + Math.random() * 0.4;
+                }
+            });
+        });
+
+        let lastTime = performance.now();
+        function animate(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const cfg = SPECIES_CONFIG[activeSpecies];
+            const courseRad = (-cfg.dir * Math.PI) / 180;
+
+            // Update flock
+            flock.forEach(a => {
+                const cruise = cfg.speed * (0.6 + 0.4 * a.depth);
+                const sway = 0.08 * Math.sin(now * 0.001 + a.id);
+                const tx = Math.cos(courseRad + sway) * cruise;
+                const ty = Math.sin(courseRad + sway) * cruise;
+
+                const steer = a.startled > 0 ? 1.5 : 3.5;
+                a.vx += (tx - a.vx) * steer * dt;
+                a.vy += (ty - a.vy) * steer * dt;
+                if (a.startled > 0) a.startled -= dt;
+
+                a.x += a.vx * dt;
+                a.y += a.vy * dt;
+                a.phase += dt * cfg.flap * Math.PI * 2;
+
+                // Wrap around
+                const margin = a.span * 1.5;
+                if (a.x > w + margin) a.x = -margin;
+                if (a.x < -margin) a.x = w + margin;
+                if (a.y > h + margin) a.y = -margin;
+                if (a.y < -margin) a.y = h + margin;
+
+                // Shed trail
+                const c = Math.floor(a.x / cw);
+                const r = Math.floor(a.y / ch);
+                if (r >= 0 && r < rows && c >= 0 && c < cols) {
+                    trailGrid[r * cols + c] = Math.min(1.4, trailGrid[r * cols + c] + dt * 3.2 * a.depth);
+                }
+            });
+
+            // Draw background
+            ctx.drawImage(bgCanvas, 0, 0, w, h);
+
+            // Decay & draw trail
+            const [tr, tg, tb] = cfg.trail;
+            const sqSize = Math.max(2, Math.round(cw * 0.22));
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const idx = r * cols + c;
+                    if (trailGrid[idx] > 0.04) {
+                        trailGrid[idx] *= Math.exp(-dt * 1.4);
+                        const alpha = Math.min(0.65, trailGrid[idx] * 0.45);
+                        ctx.fillStyle = `rgba(${tr},${tg},${tb},${alpha})`;
+                        ctx.fillRect(c * cw + cw * 0.4, r * ch + ch * 0.45, sqSize, sqSize);
+                    } else {
+                        trailGrid[idx] = 0;
+                    }
+                }
+            }
+
+            // Draw animals as ASCII cells
+            const fontSize = Math.round(ch * 0.74);
+            ctx.font = `600 ${fontSize}px "Geist Mono", ui-monospace, monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const [cr, cg, cb] = cfg.color;
+
+            flock.forEach(a => {
+                const heading = Math.atan2(a.vy, a.vx);
+                const cosH = Math.cos(-heading);
+                const sinH = Math.sin(-heading);
+                const flap = 0.25 + 0.75 * (0.5 + 0.5 * Math.cos(a.phase));
+
+                const minC = Math.max(0, Math.floor((a.x - a.span) / cw));
+                const maxC = Math.min(cols - 1, Math.ceil((a.x + a.span) / cw));
+                const minR = Math.max(0, Math.floor((a.y - a.span) / ch));
+                const maxR = Math.min(rows - 1, Math.ceil((a.y + a.span) / ch));
+
+                const fog = (1 - a.depth) * 0.55;
+
+                for (let r = minR; r <= maxR; r++) {
+                    for (let c = minC; c <= maxC; c++) {
+                        const px = c * cw + cw * 0.5 - a.x;
+                        const py = r * ch + ch * 0.5 - a.y;
+                        const u = (px * cosH - py * sinH) / a.span;
+                        const v = (px * sinH + py * cosH) / a.span;
+
+                        // Implicit procedural silhouette
+                        const inBody = Math.abs(u) < 0.28 && Math.abs(v) < 0.08 * (1 - Math.abs(u));
+                        const wingSpan = 0.55 * flap;
+                        const inWing = u > -0.22 && u < 0.16 && Math.abs(v) < wingSpan && Math.abs(v) > 0.04;
+
+                        if (inBody || inWing) {
+                            const lum = inBody ? 0.95 : 0.75 - Math.abs(v) * 0.4;
+                            const rr = Math.round(cr * lum * (1 - fog) + 6 * fog);
+                            const gg = Math.round(cg * lum * (1 - fog) + 7 * fog);
+                            const bb = Math.round(cb * lum * (1 - fog) + 12 * fog);
+
+                            ctx.fillStyle = `rgba(${rr},${gg},${bb},0.85)`;
+                            ctx.fillRect(c * cw + 1, r * ch + 1, cw - 1, ch - 1);
+
+                            const charIdx = Math.abs(Math.floor((u * 10 + v * 10 + a.id))) % cfg.chars.length;
+                            ctx.fillStyle = `rgb(${Math.round(rr * 0.35)},${Math.round(gg * 0.35)},${Math.round(bb * 0.35)})`;
+                            ctx.fillText(cfg.chars[charIdx], c * cw + cw / 2, r * ch + ch / 2 + 1);
+                        }
+                    }
+                }
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        resizeCanvas();
+        requestAnimationFrame(animate);
+
+
+        /* =========================================================
+           2. QUIZ DATA (50 SOAL ASAS BAHASA INDONESIA KELAS 9)
+           ========================================================= */
+        const quizData = [
+            { tag: "1. Makna Kata", passage: "", question: "Pemerintah daerah mengimbau warga agar senantiasa menjaga kebersihan lingkungan. Arti kata 'imbau' adalah...", options: [{ text: "Panggilan atau ajakan", isCorrect: true, rationale: "Imbau bermakna panggilan atau ajakan kepada masyarakat." }, { text: "Perintah tegas bersanksi", isCorrect: false, rationale: "Perintah bersanksi adalah instruksi/larangan resmi." }, { text: "Larangan keras", isCorrect: false, rationale: "Larangan bersifat mencegah, bukan mengajak." }, { text: "Pertanyaan resmi", isCorrect: false, rationale: "Pertanyaan berkaitan dengan konfirmasi." }] },
+            { tag: "2. Makna Tersurat", passage: "Pemerintah Kota Bandung mendistribusikan 5.000 bibit pohon buah kepada 30 kelurahan pada hari Senin pagi untuk program penghijauan kota.", question: "Kapan bibit pohon buah tersebut didistribusikan?", options: [{ text: "Hari Senin pagi", isCorrect: true, rationale: "Tertulis secara langsung (tersurat) di dalam teks." }, { text: "Hari Minggu malam", isCorrect: false, rationale: "Tidak sesuai dengan teks." }, { text: "Hari Selasa siang", isCorrect: false, rationale: "Tidak sesuai dengan teks." }, { text: "Hari Rabu sore", isCorrect: false, rationale: "Tidak sesuai dengan teks." }] },
+            { tag: "3. Ide Pokok", passage: "Kesehatan mental remaja kini menjadi perhatian serius di berbagai sekolah. Banyak siswa mengalami tekanan psikologis akibat beban akademik dan penggunaan media sosial yang berlebihan. Oleh karena itu, pihak sekolah mulai menyediakan layanan konseling rutin.", question: "Ide pokok paragraf tersebut adalah...", options: [{ text: "Perhatian serius terhadap kesehatan mental remaja di sekolah", isCorrect: true, rationale: "Kalimat utama berada di awal paragraf." }, { text: "Penggunaan media sosial yang berlebihan oleh siswa", isCorrect: false, rationale: "Hanya merupakan kalimat penjelas." }, { text: "Penyediaan layanan konseling rutin di sekolah", isCorrect: false, rationale: "Merupakan kalimat penjelas solusi." }, { text: "Tekanan psikologis akibat beban akademik", isCorrect: false, rationale: "Merupakan rincian penyebab." }] },
+            { tag: "4. Simpulan", passage: "Penggunaan plastik sekali pakai memberikan dampak buruk bagi kelestarian laut. Sampah plastik butuh ratusan tahun untuk terurai dan sering termakan hewan laut. Oleh sebab itu, kesadaran mengurangi kantong plastik sangat mendesak.", question: "Simpulan yang tepat untuk paragraf tersebut adalah...", options: [{ text: "Masyarakat harus segera mengurangi kantong plastik demi menyelamatkan laut", isCorrect: true, rationale: "Simpulan merangkum sebab dan solusi utama teks." }, { text: "Plastik adalah satu-satunya penyebab pencemaran laut", isCorrect: false, rationale: "Pernyataan terlalu mutlak." }, { text: "Hewan laut sangat menyukai sampah plastik", isCorrect: false, rationale: "Bertentangan dengan isi teks." }, { text: "Waktu penguraian plastik hanya puluhan tahun", isCorrect: false, rationale: "Teks menyebut ratusan tahun." }] },
+            { tag: "5. Pendapat Pendukung", passage: "Pendidikan karakter di sekolah sangat efektif menekan kenakalan remaja. Data komnas perlindungan anak menunjukkan penurunan kasus tawuran hingga 30% setelah program budi pekerti diwajibkan.", question: "Kalimat yang berfungsi sebagai pendapat pendukung adalah...", options: [{ text: "Data komnas perlindungan anak menunjukkan penurunan kasus tawuran hingga 30%", isCorrect: true, rationale: "Data faktual ini memperkuat argumen utama." }, { text: "Pendidikan karakter di sekolah sangat efektif menekan kenakalan remaja", isCorrect: false, rationale: "Ini adalah klaim/pendapat utama." }, { text: "Banyak siswa mengikuti ekstrakurikuler seni", isCorrect: false, rationale: "Tidak ada dalam teks." }, { text: "Kenakalan remaja adalah masalah sosial yang rumit", isCorrect: false, rationale: "Bersifat umum." }] },
+            { tag: "6. Keunggulan", passage: "Novel 'Laskar Pelangi' karya Andrea Hirata menyuguhkan alur cerita yang sangat menyentuh hati. Penggambaran karakter tokoh-tokohnya begitu hidup dan sarat nilai perjuangan.", question: "Keunggulan karya yang diungkapkan dalam kutipan tersebut adalah...", options: [{ text: "Alur cerita yang menyentuh dan penokohan yang hidup", isCorrect: true, rationale: "Teks secara jelas memuji alur dan penokohan." }, { text: "Sampul buku yang berwarna dan menarik", isCorrect: false, rationale: "Tidak dibahas dalam teks." }, { text: "Harga buku yang sangat terjangkau", isCorrect: false, rationale: "Tidak dibahas dalam teks." }, { text: "Jumlah halaman buku yang tebal", isCorrect: false, rationale: "Tidak dibahas dalam teks." }] },
+            { tag: "7. Komentar", passage: "Film dokumenter alam liar yang baru dirilis menampilkan teknik sinematografi yang luar biasa indah, meskipun durasinya terasa sedikit terlalu panjang bagi penonton awam.", question: "Komentar objektif terhadap film tersebut adalah...", options: [{ text: "Visualnya memukau tetapi durasinya terlalu panjang", isCorrect: true, rationale: "Menggabungkan apresiasi dan kritik secara seimbang." }, { text: "Film tersebut membosankan dan tidak layak ditonton", isCorrect: false, rationale: "Terlalu subjektif." }, { text: "Semua orang wajib membeli tiket film ini", isCorrect: false, rationale: "Bukan komentar analitis." }, { text: "Durasi film sudah sangat pas", isCorrect: false, rationale: "Bertentangan dengan teks." }] },
+            { tag: "8. Kelemahan", passage: "Pertunjukan teater semalam berlangsung meriah dan tata panggungnya memukau. Sayangnya, tata suara di bagian belakang gedung terdengar kurang jelas sehingga dialog sulit dipahami.", question: "Kelemahan pertunjukan teater tersebut terletak pada...", options: [{ text: "Tata suara bagian belakang yang kurang jelas", isCorrect: true, rationale: "Teks secara tegas menyebut kekurangan pada tata suara." }, { text: "Tata panggung yang kurang meriah", isCorrect: false, rationale: "Tata panggung justru dipuji memukau." }, { text: "Akting para pemain yang kaku", isCorrect: false, rationale: "Tidak disebutkan." }, { text: "Waktu pertunjukan terlalu singkat", isCorrect: false, rationale: "Tidak disebutkan." }] },
+            { tag: "9. Kelebihan", passage: "Kamus saku digital ini sangat praktis dibawa ke mana-mana karena ukurannya kecil. Selain itu, fitur pencarian katanya sangat cepat dan akurat.", question: "Kelebihan utama dari kamus saku digital tersebut adalah...", options: [{ text: "Praktis dibawa serta pencarian kata cepat dan akurat", isCorrect: true, rationale: "Kedua poin tersebut disebutkan sebagai keunggulan produk." }, { text: "Memiliki desain sampul kulit yang mewah", isCorrect: false, rationale: "Tidak disebutkan." }, { text: "Harganya sangat murah", isCorrect: false, rationale: "Tidak disebutkan." }, { text: "Memuat jutaan istilah bahasa asing", isCorrect: false, rationale: "Tidak disebutkan." }] },
+            { tag: "10. Amanat", passage: "Meskipun hidup dalam kesederhanaan dan sering diejek teman-temannya, Rian tidak pernah berkecil hati. Ia terus giat belajar hingga berhasil meraih beasiswa kuliah ke luar negeri.", question: "Amanat yang terkandung dalam cerita tersebut adalah...", options: [{ text: "Tetaplah gigih belajar dan jangan berkecil hati meski menghadapi keterbatasan", isCorrect: true, rationale: "Pesan moral utama dari perjuangan Rian." }, { text: "Balaslah ejekan teman dengan kemarahan", isCorrect: false, rationale: "Tidak diajarkan dalam cerita." }, { text: "Kesuksesan hanya milik orang kaya", isCorrect: false, rationale: "Bertentangan dengan cerita." }, { text: "Jangan berteman dengan siapa pun", isCorrect: false, rationale: "Bukan pesan cerita." }] },
+            { tag: "11. Struktur Cerpen", passage: "Hari itu, langit mendung menggantung di atas Desa Sukamaju. Fajar berjalan lesu sepulang sekolah karena nilai matematikanya kembali di bawah KKM.", question: "Kutipan di atas dalam struktur cerpen menempati bagian...", options: [{ text: "Orientasi", isCorrect: true, rationale: "Mengenalkan latar tempat, suasana, dan tokoh di awal cerita." }, { text: "Komplikasi", isCorrect: false, rationale: "Komplikasi adalah puncak/perkembangan konflik." }, { text: "Resolusi", isCorrect: false, rationale: "Resolusi adalah penyelesaian masalah." }, { text: "Koda", isCorrect: false, rationale: "Koda adalah penutup cerita." }] },
+            { tag: "12. Unsur Intrinsik", passage: "Setiap sore, Pak Hasan duduk di teras rumahnya sambil menikmati secangkir teh hangat, merenungi nasibnya yang sebatang kara di usia senja.", question: "Latar waktu yang dominan dalam kutipan cerpen tersebut adalah...", options: [{ text: "Sore hari", isCorrect: true, rationale: "Frasa 'Setiap sore' menunjukkan latar waktu." }, { text: "Pagi hari", isCorrect: false, rationale: "Tidak sesuai teks." }, { text: "Tengah malam", isCorrect: false, rationale: "Tidak sesuai teks." }, { text: "Siang hari", isCorrect: false, rationale: "Tidak sesuai teks." }] },
+            { tag: "13. Gagasan Utama", passage: "Pemerintah terus menggenjot pembangunan infrastruktur jalan tol di berbagai pulau. Pembangunan ini bertujuan mempercepat arus distribusi barang dan jasa.", question: "Gagasan utama paragraf tersebut adalah...", options: [{ text: "Pembangunan infrastruktur jalan tol untuk mempercepat distribusi", isCorrect: true, rationale: "Inti dari kalimat utama dan penjelasnya." }, { text: "Mahalnya biaya pengiriman barang", isCorrect: false, rationale: "Tidak dibahas langsung." }, { text: "Pembangunan jalan khusus di desa", isCorrect: false, rationale: "Menyimpang dari topik jalan tol." }, { text: "Penurunan harga barang pokok", isCorrect: false, rationale: "Tidak disebutkan." }] },
+            { tag: "14. Isi Teks", passage: "Sampah organik dapat diolah menjadi pupuk kompos dengan menimbun sampah daun atau sisa makanan dalam wadah tertutup bersama cairan aktivator selama kurang lebih tiga minggu.", question: "Berapa lama waktu yang dibutuhkan untuk mengolah sampah organik menjadi kompos?", options: [{ text: "Kurang lebih tiga minggu", isCorrect: true, rationale: "Disebutkan secara jelas di akhir kalimat." }, { text: "Tiga hari saja", isCorrect: false, rationale: "Tidak sesuai teks." }, { text: "Tiga bulan penuh", isCorrect: false, rationale: "Tidak sesuai teks." }, { text: "Satu tahun", isCorrect: false, rationale: "Tidak sesuai teks." }] },
+            { tag: "15. Kata Imbuhan", passage: "", question: "Kata berimbuhan yang mengalami peluluhan huruf awal kata dasar (alomorf) secara tepat terdapat pada kalimat...", options: [{ text: "Ibu menyapu halaman depan rumah setiap pagi.", isCorrect: true, rationale: "me- + sapu -> menyapu (huruf 's' luluh menjadi 'ny')." }, { text: "Ayah sedang merokok di teras.", isCorrect: false, rationale: "me- + rokok -> merokok (tidak ada peluluhan)." }, { text: "Kakak mencuci piring di dapur.", isCorrect: false, rationale: "me- + cuci -> mencuci (huruf 'c' tidak luluh)." }, { text: "Adik membaca buku di kamar.", isCorrect: false, rationale: "me- + baca -> membaca (huruf 'b' tidak luluh)." }] },
+            { tag: "16. Fakta & Opini", passage: "", question: "Manakah kalimat di bawah ini yang merupakan kalimat FAKTA?", options: [{ text: "Indonesia terletak di antara dua benua dan dua samudra.", isCorrect: true, rationale: "Kebenaran geografis yang dapat dibuktikan secara objektif." }, { text: "Menurutku, kota Bandung adalah kota terindah di dunia.", isCorrect: false, rationale: "Pendapat pribadi (opini)." }, { text: "Sebentar lagi sepertinya akan turun hujan lebat.", isCorrect: false, rationale: "Perkiraan/dugaan (opini)." }, { text: "Makanan di restoran itu paling lezat sedunia.", isCorrect: false, rationale: "Penilaian rasa bersifat subjektif (opini)." }] },
+            { tag: "17. Ejaan", passage: "", question: "Penulisan huruf kapital yang tepat sesuai EYD terdapat pada kalimat...", options: [{ text: "Presiden Joko Widodo meresmikan jalan tol baru di Jawa Barat.", isCorrect: true, rationale: "Nama jabatan diikuti nama orang dan nama wilayah ditulis kapital." }, { text: "presiden joko widodo meresmikan Jalan Tol baru di jawa barat.", isCorrect: false, rationale: "Awal kalimat, nama orang, dan nama tempat tidak kapital." }, { text: "Presiden Joko widodo meresmikan jalan tol baru di Jawa barat.", isCorrect: false, rationale: "Nama belakang dan 'barat' tidak kapital." }, { text: "PRESIDEN Joko Widodo meresmikan jalan tol baru di Jawa Barat.", isCorrect: false, rationale: "Kapital semua pada kata 'PRESIDEN' tidak tepat." }] },
+            { tag: "18. Kalimat Tidak Padu", passage: "(1) Kebersihan lingkungan sekolah menjadi tanggung jawab seluruh warga sekolah. (2) Setiap Senin diadakan upacara bendera di lapangan utama. (3) Siswa wajib menjaga kebersihan kelas. (4) Petugas kebersihan terbantu jika siswa disiplin membuang sampah.", question: "Kalimat tidak padu (sumbang) dalam paragraf tersebut adalah nomor...", options: [{ text: "(2)", isCorrect: true, rationale: "Kalimat (2) membahas upacara bendera, menyimpang dari topik kebersihan." }, { text: "(1)", isCorrect: false, rationale: "Membahas tanggung jawab kebersihan." }, { text: "(3)", isCorrect: false, rationale: "Membahas kewajiban menjaga kebersihan." }, { text: "(4)", isCorrect: false, rationale: "Membahas disiplin membuang sampah." }] },
+            { tag: "19. Kalimat Efektif", passage: "", question: "Manakah kalimat yang merupakan contoh KALIMAT EFEKTIF?", options: [{ text: "Pemerintah memberlakukan aturan baru untuk menekan polusi udara.", isCorrect: true, rationale: "Struktur S-P-O-K jelas, hemat kata, dan tidak ambigu." }, { text: "Bagi seluruh siswa-siswi baru diwajibkan hadir tepat waktu.", isCorrect: false, rationale: "Kata 'Bagi' membuat kalimat kehilangan subjek." }, { text: "Meskipun hujan lebat, tetapi pertandingan tetap dilanjutkan.", isCorrect: false, rationale: "Penggunaan 'meskipun' dan 'tetapi' bersamaan tidak efektif." }, { text: "Di perpustakaan sekolah banyak menyimpan buku-buku.", isCorrect: false, rationale: "Kata depan 'di' mengaburkan subjek dan 'banyak buku-buku' boros." }] },
+            { tag: "20. Kalimat Petunjuk", passage: "1. Masukkan potongan buah dan air ke tabung blender.\n2. Tutup tabung dengan rapat.\n3. (...)\n4. Tekan tombol on/off untuk menyalakan mesin.", question: "Langkah nomor 3 yang paling logis untuk melengkapi petunjuk tersebut adalah...", options: [{ text: "Colokkan kabel daya ke stopkontak listrik", isCorrect: true, rationale: "Blender harus terhubung ke listrik sebelum tombol on/off ditekan." }, { text: "Cuci blender sampai bersih", isCorrect: false, rationale: "Dilakukan setelah selesai digunakan." }, { text: "Tuangkan jus ke dalam gelas", isCorrect: false, rationale: "Jus belum dibuat." }, { text: "Bongkar pisau blender", isCorrect: false, rationale: "Berbahaya dan keliru." }] },
+            { tag: "21. Teks Sepadan", passage: "Teks 1: Pemanasan global memicu pencairan es di kutub utara.\nTeks 2: Kenaikan suhu bumi menyebabkan permukaan air laut kian meningkat.", question: "Hubungan antara Teks 1 dan Teks 2 adalah...", options: [{ text: "Teks 1 menyatakan sebab dan Teks 2 menyatakan akibatnya", isCorrect: true, rationale: "Pencairan es (Teks 1) menyebabkan air laut naik (Teks 2)." }, { text: "Teks 1 dan Teks 2 saling bertentangan", isCorrect: false, rationale: "Keduanya saling mendukung." }, { text: "Teks 2 adalah sebab dari Teks 1", isCorrect: false, rationale: "Urutannya terbalik." }, { text: "Kedua teks tidak berkaitan", isCorrect: false, rationale: "Keduanya membahas dampak pemanasan global." }] },
+            { tag: "22. Keistimewaan Tokoh", passage: "B.J. Habibie dikenal sebagai tokoh bangsa yang cerdas. Di usia muda, ia mampu merumuskan teori kedirgantaraan yang dijuluki 'Faktor Habibie' dan dipakai industri dirgantara internasional.", question: "Keistimewaan tokoh B.J. Habibie berdasarkan teks adalah...", options: [{ text: "Mampu merumuskan teori kedirgantaraan yang diakui dunia", isCorrect: true, rationale: "Disebutkan secara langsung pada kalimat kedua." }, { text: "Menjadi presiden termuda di Indonesia", isCorrect: false, rationale: "Tidak disebutkan dalam teks." }, { text: "Gemar membaca sejak SD", isCorrect: false, rationale: "Tidak disebutkan dalam teks." }, { text: "Pernah tinggal di luar negeri", isCorrect: false, rationale: "Bukan keistimewaan utama." }] },
+            { tag: "23. Ulasan", passage: "Buku kumpulan puisi Chairil Anwar ini menyajikan diksi yang kuat dan sarat makna. Sayangnya, bagi pembaca pemula, gaya bahasanya terlampau abstrak dan sulit dipahami.", question: "Paragraf tersebut termasuk teks ulasan karena memuat...", options: [{ text: "Penilaian keunggulan serta kekurangan suatu karya", isCorrect: true, rationale: "Ciri utama teks ulasan adalah memaparkan kelebihan dan kekurangan karya." }, { text: "Langkah-langkah membuat puisi", isCorrect: false, rationale: "Itu teks prosedur." }, { text: "Iklan penjualan buku", isCorrect: false, rationale: "Iklan tidak menonjolkan kekurangan." }, { text: "Berita peluncuran buku", isCorrect: false, rationale: "Itu teks berita." }] },
+            { tag: "24. Iklan", passage: "'Gigi bersih, napas segar, senyum lebih percaya diri! Gunakan Pasta Gigi Sehat Selalu setiap hari.'", question: "Tujuan utama teks iklan tersebut adalah...", options: [{ text: "Membujuk masyarakat agar membeli dan menggunakan produk", isCorrect: true, rationale: "Iklan bersifat persuasif untuk menarik konsumen." }, { text: "Melaporkan keuangan perusahaan", isCorrect: false, rationale: "Bukan fungsi iklan." }, { text: "Mengkritik pasta gigi lain", isCorrect: false, rationale: "Tidak ada kritik dalam teks." }, { text: "Menceritakan sejarah sikat gigi", isCorrect: false, rationale: "Bukan teks sejarah." }] },
+            { tag: "25. Informasi Teks", passage: "Komodo merupakan spesies kadal terbesar di dunia yang hanya ditemukan di Pulau Komodo, Rinca, Flores, dan Gili Motang di Nusa Tenggara Timur.", question: "Di manakah habitat asli hewan Komodo menurut teks?", options: [{ text: "Beberapa pulau di Nusa Tenggara Timur", isCorrect: true, rationale: "Pulau Komodo, Rinca, Flores, dan Gili Motang berada di NTT." }, { text: "Hutan hujan tropis Sumatra", isCorrect: false, rationale: "Tidak sesuai teks." }, { text: "Kepulauan Maluku dan Papua", isCorrect: false, rationale: "Tidak sesuai teks." }, { text: "Kebun binatang seluruh dunia", isCorrect: false, rationale: "Bukan habitat asli." }] },
+            { tag: "1. Makna Kata", passage: "", question: "Makna kata 'evakuasi' dalam konteks berita bencana alam adalah...", options: [{ text: "Pengungsian atau penyelamatan korban ke tempat aman", isCorrect: true, rationale: "Evakuasi adalah pemindahan korban dari daerah berbahaya." }, { text: "Pemberian bantuan makanan pokok", isCorrect: false, rationale: "Ini penyaluran logistik." }, { text: "Pembangunan kembali rumah warga", isCorrect: false, rationale: "Ini rekonstruksi." }, { text: "Pemeriksaan kesehatan massal", isCorrect: false, rationale: "Ini layanan medis." }] },
+            { tag: "2. Makna Tersurat", passage: "Pameran buku nasional di Jakarta Convention Center berhasil menarik lebih dari 50.000 pengunjung selama lima hari penyelenggaraannya.", question: "Berapa lama pameran buku nasional tersebut berlangsung?", options: [{ text: "Lima hari", isCorrect: true, rationale: "Tertulis jelas 'selama lima hari'." }, { text: "Tiga hari", isCorrect: false, rationale: "Tidak sesuai teks." }, { text: "Satu minggu", isCorrect: false, rationale: "Tidak sesuai teks." }, { text: "Satu bulan", isCorrect: false, rationale: "Tidak sesuai teks." }] },
+            { tag: "3. Ide Pokok", passage: "Pemanfaatan energi surya kini semakin diminati warga perkotaan. Panel surya dipasang di atap rumah untuk mengubah cahaya matahari menjadi listrik. Langkah ini efektif memangkas tagihan listrik bulanan.", question: "Ide pokok paragraf tersebut adalah...", options: [{ text: "Pemanfaatan energi surya yang semakin diminati warga perkotaan", isCorrect: true, rationale: "Kalimat utama berada di awal paragraf." }, { text: "Cara kerja panel surya", isCorrect: false, rationale: "Hanya kalimat penjelas." }, { text: "Penurunan tagihan listrik", isCorrect: false, rationale: "Kalimat penjelas dampak." }, { text: "Pembuatan panel surya", isCorrect: false, rationale: "Tidak dibahas." }] },
+            { tag: "4. Simpulan", passage: "Kegiatan ekstrakurikuler di sekolah membantu siswa menyalurkan bakat dan minat positif. Selain itu, kegiatan ini melatih kedisiplinan serta kerja sama tim.", question: "Simpulan yang tepat dari paragraf tersebut adalah...", options: [{ text: "Ekstrakurikuler bermanfaat menyalurkan bakat sekaligus melatih disiplin dan kerja sama", isCorrect: true, rationale: "Merangkum seluruh manfaat yang disebutkan." }, { text: "Siswa wajib ikut semua ekstrakurikuler", isCorrect: false, rationale: "Tidak ada kata wajib." }, { text: "Disiplin hanya dibentuk lewat ekstrakurikuler", isCorrect: false, rationale: "Terlalu mutlak." }, { text: "Bakat siswa berkembang tanpa sekolah", isCorrect: false, rationale: "Bertentangan dengan teks." }] },
+            { tag: "5. Pendapat Pendukung", passage: "Penggunaan kendaraan listrik harus segera digalakkan. Berdasarkan data Dinas Lingkungan Hidup, sektor transportasi menyumbang hingga 70% polusi udara perkotaan.", question: "Kalimat yang berfungsi sebagai pendapat pendukung adalah...", options: [{ text: "Sektor transportasi menyumbang hingga 70% polusi udara perkotaan", isCorrect: true, rationale: "Data polusi ini mendukung ajakan memakai kendaraan listrik." }, { text: "Penggunaan kendaraan listrik harus segera digalakkan", isCorrect: false, rationale: "Ini adalah pendapat utama." }, { text: "Kota besar sangat padat penduduk", isCorrect: false, rationale: "Tidak ada dalam teks." }, { text: "Kendaraan roda dua banyak dipakai", isCorrect: false, rationale: "Tidak ada dalam teks." }] },
+            { tag: "6. Keunggulan", passage: "Novel 'Bumi Manusia' memukau pembaca lewat kekuatan riset sejarah yang mendalam serta gaya bahasa sastra yang sangat memikat.", question: "Keunggulan novel tersebut ditunjukkan pada aspek...", options: [{ text: "Riset sejarah yang mendalam dan gaya bahasa memikat", isCorrect: true, rationale: "Kedua hal ini dipuji langsung dalam teks." }, { text: "Ilustrasi gambar berwarna", isCorrect: false, rationale: "Tidak disebutkan." }, { text: "Ketebalan buku yang ringkas", isCorrect: false, rationale: "Tidak disebutkan." }, { text: "Jumlah cetakan yang banyak", isCorrect: false, rationale: "Tidak disebutkan." }] },
+            { tag: "7. Komentar", passage: "Pementasan drama musikal tadi malam sangat menghibur dengan tata lampu yang megah, meskipun pengucapan dialog beberapa figuran kurang jelas.", question: "Komentar yang paling objektif terhadap pementasan tersebut adalah...", options: [{ text: "Pertunjukan menghibur dan tata lampu megah, tetapi dialog figuran kurang jelas", isCorrect: true, rationale: "Menyebutkan sisi positif dan kekurangannya secara adil." }, { text: "Pertunjukan gagal total", isCorrect: false, rationale: "Mengabaikan pujian tata lampu." }, { text: "Tidak ada yang menarik dari drama ini", isCorrect: false, rationale: "Bertentangan dengan teks." }, { text: "Tata lampu membuat pemain silau", isCorrect: false, rationale: "Tidak ada dalam teks." }] },
+            { tag: "8. Kelemahan", passage: "Film animasi pendek ini memiliki visual grafis yang sangat indah. Namun, alur ceritanya terasa terlalu datar dan mudah ditebak sejak awal.", question: "Kelemahan film animasi tersebut adalah...", options: [{ text: "Alur cerita terlalu datar dan mudah ditebak", isCorrect: true, rationale: "Disebutkan setelah kata 'Namun'." }, { text: "Visual grafis yang buruk", isCorrect: false, rationale: "Visualnya justru dipuji indah." }, { text: "Durasi film terlalu lama", isCorrect: false, rationale: "Tidak disebutkan." }, { text: "Pengisi suara tidak profesional", isCorrect: false, rationale: "Tidak disebutkan." }] },
+            { tag: "9. Kelebihan", passage: "Aplikasi belajar online ini sangat membantu siswa karena menyediakan ribuan video latihan soal gratis disertai pembahasan yang mudah dimengerti.", question: "Kelebihan utama aplikasi tersebut adalah...", options: [{ text: "Menyediakan ribuan video latihan gratis dan pembahasan mudah dipahami", isCorrect: true, rationale: "Disebutkan langsung sebagai nilai plus aplikasi." }, { text: "Membutuhkan kuota internet besar", isCorrect: false, rationale: "Bukan kelebihan." }, { text: "Hanya bisa diakses di komputer", isCorrect: false, rationale: "Tidak disebutkan." }, { text: "Dibuat oleh tim luar negeri", isCorrect: false, rationale: "Tidak disebutkan." }] },
+            { tag: "10. Amanat", passage: "Meskipun terlahir dari keluarga bangsawan, R.A. Kartini memilih berjuang memajukan pendidikan kaum perempuan agar terbebas dari ketertindasan.", question: "Amanat yang dapat dipetik dari kisah tersebut adalah...", options: [{ text: "Perjuangkan hak pendidikan dan kesetaraan tanpa memandang status sosial", isCorrect: true, rationale: "Pesan moral dari keteladanan Kartini." }, { text: "Kaum bangsawan harus hidup terpisah", isCorrect: false, rationale: "Bertentangan dengan teks." }, { text: "Pendidikan hanya untuk golongan tertentu", isCorrect: false, rationale: "Bertentangan dengan teks." }, { text: "Jangan menolong orang lain", isCorrect: false, rationale: "Sangat keliru." }] },
+            { tag: "11. Struktur Cerpen", passage: "Suasana malam di stasiun kereta api itu terasa begitu sunyi. Hanya terdengar deru mesin kereta terakhir yang bersiap meninggalkan peron.", question: "Bagian struktur cerpen yang mendeskripsikan latar awal tersebut adalah...", options: [{ text: "Orientasi", isCorrect: true, rationale: "Pengenalan latar tempat dan suasana awal." }, { text: "Klimaks", isCorrect: false, rationale: "Puncak konflik." }, { text: "Resolusi", isCorrect: false, rationale: "Penyelesaian konflik." }, { text: "Koda", isCorrect: false, rationale: "Penutup cerita." }] },
+            { tag: "12. Unsur Intrinsik", passage: "Di tengah keheningan malam, tiba-tiba terdengar ketukan pintu yang sangat keras dari luar rumah. Jantung Andi berdegup kencang.", question: "Unsur intrinsik yang paling menonjol dalam kutipan tersebut adalah...", options: [{ text: "Suasana menegangkan", isCorrect: true, rationale: "Ketukan keras di malam sepi dan jantung berdegup menciptakan ketegangan." }, { text: "Suasana gembira", isCorrect: false, rationale: "Tidak sesuai konteks." }, { text: "Latar tempat di pantai", isCorrect: false, rationale: "Latarnya di rumah." }, { text: "Suasana damai", isCorrect: false, rationale: "Bertentangan dengan teks." }] },
+            { tag: "13. Gagasan Utama", passage: "Pemerintah terus mendorong digitalisasi UMKM di seluruh nusantara. Langkah ini dinilai krusial agar produk lokal mampu bersaing di pasar global.", question: "Gagasan utama paragraf tersebut adalah...", options: [{ text: "Dorongan pemerintah terhadap digitalisasi UMKM", isCorrect: true, rationale: "Inti kalimat pertama." }, { text: "Persaingan produk di pasar bebas", isCorrect: false, rationale: "Kalimat penjelas." }, { text: "Pelosok nusantara yang luas", isCorrect: false, rationale: "Bukan gagasan utama." }, { text: "Kesulitan membuat produk lokal", isCorrect: false, rationale: "Tidak dibahas." }] },
+            { tag: "14. Isi Teks", passage: "Harimau sumatera kini berada di ambang kepunahan akibat maraknya perburuan liar serta penyusutan luas hutan habitat aslinya.", question: "Apa penyebab utama harimau sumatera terancam punah menurut teks?", options: [{ text: "Perburuan liar dan penyusutan luas hutan", isCorrect: true, rationale: "Disebutkan secara langsung dalam teks." }, { text: "Perubahan cuaca di lautan", isCorrect: false, rationale: "Tidak sesuai teks." }, { text: "Kurangnya air di kebun binatang", isCorrect: false, rationale: "Tidak sesuai teks." }, { text: "Sifat alami harimau", isCorrect: false, rationale: "Tidak sesuai teks." }] },
+            { tag: "15. Kata Imbuhan", passage: "", question: "Penulisan kata berimbuhan yang tepat terdapat pada kalimat...", options: [{ text: "Para petani sedang menanam padi di sawah.", isCorrect: true, rationale: "me- + tanam -> menanam (huruf 't' luluh menjadi 'n')." }, { text: "Ibu mencat dinding kamar warna biru.", isCorrect: false, rationale: "Seharusnya 'mengecat'." }, { text: "Kakak mentulis surat untuk temannya.", isCorrect: false, rationale: "Seharusnya 'menulis'." }, { text: "Petugas memasuk data ke komputer.", isCorrect: false, rationale: "Seharusnya 'memasukkan'." }] },
+            { tag: "16. Fakta & Opini", passage: "", question: "Manakah kalimat yang tergolong OPINI?", options: [{ text: "Menurut hemat saya, pembelajaran daring lebih efektif saat musim hujan.", isCorrect: true, rationale: "Mengandung frasa 'menurut hemat saya' (subjektif)." }, { text: "Sensus 2020 mencatat penduduk Indonesia lebih dari 270 juta jiwa.", isCorrect: false, rationale: "Data sensus (fakta)." }, { text: "Titik didih air murni adalah 100 derajat Celsius.", isCorrect: false, rationale: "Fakta ilmiah." }, { text: "Bumi berputar pada porosnya dalam 24 jam.", isCorrect: false, rationale: "Fakta astronomi." }] },
+            { tag: "17. Ejaan", passage: "", question: "Penggunaan tanda baca koma (,) yang paling tepat terdapat pada kalimat...", options: [{ text: "Oleh karena itu, kita harus menjaga kesehatan.", isCorrect: true, rationale: "Tanda koma dipakai setelah ungkapan penghubung antarkalimat." }, { text: "Ibu memasak di dapur adik belajar di kamar.", isCorrect: false, rationale: "Tidak ada koma/konjungsi pemisah." }, { text: "Buku, pensil dan penggaris dibeli Siska.", isCorrect: false, rationale: "Kurang koma sebelum kata 'dan'." }, { text: "Ayah membaca koran, sambil minum teh.", isCorrect: false, rationale: "Tidak perlu koma sebelum 'sambil'." }] },
+            { tag: "18. Kalimat Tidak Padu", passage: "(1) Perpustakaan sekolah menyediakan berbagai buku pengetahuan. (2) Setiap hari kunjungannya ramai oleh siswa. (3) Harga tiket bioskop akhir pekan mengalami kenaikan. (4) Buku-buku tertata rapi di rak.", question: "Kalimat tidak padu ditunjukkan oleh nomor...", options: [{ text: "(3)", isCorrect: true, rationale: "Membahas tiket bioskop, tidak nyambung dengan perpustakaan." }, { text: "(1)", isCorrect: false, rationale: "Membahas perpustakaan." }, { text: "(2)", isCorrect: false, rationale: "Membahas pengunjung perpustakaan." }, { text: "(4)", isCorrect: false, rationale: "Membahas penataan buku." }] },
+            { tag: "19. Kalimat Efektif", passage: "", question: "Manakah kalimat yang memenuhi kaidah KALIMAT EFEKTIF?", options: [{ text: "Direktur perusahaan menandatangani kontrak kerja sama hari ini.", isCorrect: true, rationale: "Struktur S-P-O-K lengkap dan hemat kata." }, { text: "Kepada Bapak Kepala Sekolah kami persilakan.", isCorrect: false, rationale: "Tidak memiliki subjek yang jelas." }, { text: "Mereka saling pukul-pukulan di halaman.", isCorrect: false, rationale: "'saling pukul-pukulan' bermakna ganda (boros)." }, { text: "Demi untuk anaknya, ia bekerja keras.", isCorrect: false, rationale: "'demi untuk' adalah pemborosan kata." }] },
+            { tag: "20. Kalimat Petunjuk", passage: "1. Siapkan satu kantong teh celup dan dua sendok gula.\n2. Masukkan ke dalam cangkir.\n3. Tuangkan air panas secukupnya.\n4. (...)", question: "Langkah keempat yang tepat untuk melengkapi petunjuk membuat teh manis adalah...", options: [{ text: "Aduk hingga larut dan teh manis siap dinikmati", isCorrect: true, rationale: "Langkah akhir agar gula dan teh tercampur." }, { text: "Masukkan ke dalam kulkas", isCorrect: false, rationale: "Ini petunjuk teh panas." }, { text: "Jemur cangkir di bawah matahari", isCorrect: false, rationale: "Langkah keliru." }, { text: "Cuci cangkir dengan sabun", isCorrect: false, rationale: "Dilakukan setelah diminum." }] },
+            { tag: "21. Teks Sepadan", passage: "Teks 1: Kedisiplinan waktu membuat produktivitas kerja pegawai meningkat.\nTeks 2: Perusahaan dengan aturan jam kerja ketat berhasil mencapai target lebih cepat.", question: "Kesepadanan antara Teks 1 dan Teks 2 adalah...", options: [{ text: "Kesamaan gagasan tentang dampak positif kedisiplinan kerja", isCorrect: true, rationale: "Keduanya sejalan membahas manfaat disiplin waktu." }, { text: "Pertentangan argumen antarperusahaan", isCorrect: false, rationale: "Tidak bertentangan." }, { text: "Perbedaan topik secara total", isCorrect: false, rationale: "Topiknya sama." }, { text: "Teks 2 membantah Teks 1", isCorrect: false, rationale: "Justru saling menguatkan." }] },
+            { tag: "22. Keistimewaan Tokoh", passage: "Chairil Anwar dikenal sebagai pelopor Angkatan '45. Julukan 'Si Binatang Jalang' melekat padanya berkat semangat kebebasan yang menyala-nyala dalam setiap bait puisinya.", question: "Keistimewaan tokoh Chairil Anwar dalam teks adalah...", options: [{ text: "Pelopor Angkatan '45 dengan puisi penuh semangat kebebasan", isCorrect: true, rationale: "Disebutkan langsung pada teks." }, { text: "Menulis ribuan novel roman", isCorrect: false, rationale: "Ia adalah penyair." }, { text: "Menjabat sebagai menteri kebudayaan", isCorrect: false, rationale: "Tidak disebutkan." }, { text: "Tinggal di luar negeri hingga tua", isCorrect: false, rationale: "Tidak sesuai teks." }] },
+            { tag: "23. Ulasan", passage: "Buku biografi ini disajikan dengan bahasa yang mengalir dan inspiratif. Pembaca diajak menyelami jatuh bangun tokoh tanpa merasa bosan.", question: "Kutipan teks ulasan tersebut menyoroti bagian...", options: [{ text: "Keunggulan gaya bahasa dan penyajian buku", isCorrect: true, rationale: "Memuji cara penulisan yang mengalir." }, { text: "Kelemahan struktur bab buku", isCorrect: false, rationale: "Tidak ada kritik kelemahan." }, { text: "Daftar harga buku", isCorrect: false, rationale: "Tidak dibahas." }, { text: "Sinopsis novel fiksi", isCorrect: false, rationale: "Ini buku biografi." }] },
+            { tag: "24. Iklan", passage: "'Kulit cerah alami dalam 7 hari! Dapatkan sabun mandi ekstrak bengkoang dengan harga spesial hari ini di minimarket terdekat.'", question: "Tujuan iklan komersial tersebut adalah...", options: [{ text: "Memikat konsumen agar membeli produk sabun tersebut", isCorrect: true, rationale: "Tujuan utama iklan produk." }, { text: "Melaporkan uji laboratorium kulit", isCorrect: false, rationale: "Bukan laporan ilmiah." }, { text: "Mengajak warga kerja bakti", isCorrect: false, rationale: "Bukan iklan layanan masyarakat." }, { text: "Mengimbau hemat air", isCorrect: false, rationale: "Tidak sesuai isi." }] },
+            { tag: "25. Informasi Teks", passage: "Terumbu karang di Taman Nasional Bunaken memiliki keanekaragaman hayati yang sangat tinggi, menjadi rumah bagi ratusan jenis ikan hias dan biota laut langka.", question: "Informasi penting dari teks tersebut adalah...", options: [{ text: "Bunaken kaya akan keanekaragaman hayati terumbu karang dan biota laut", isCorrect: true, rationale: "Merangkum inti informasi teks." }, { text: "Bunaken tempat penangkaran ikan air tawar", isCorrect: false, rationale: "Bunaken adalah kawasan laut." }, { text: "Terumbu karang Bunaken telah punah", isCorrect: false, rationale: "Bertentangan dengan teks." }, { text: "Tidak ada ikan hias di Bunaken", isCorrect: false, rationale: "Bertentangan dengan teks." }] }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let streak = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const navDrawer = document.getElementById('nav-drawer');
+        const navGrid = document.getElementById('nav-grid');
+
+        function toggleNavigator() {
+            navDrawer.classList.toggle('hidden');
+        }
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            buildNavigator();
+            renderQuestion();
+        }
+
+        function buildNavigator() {
+            navGrid.innerHTML = '';
+            quizData.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-dot';
+                btn.innerText = idx + 1;
+                btn.onclick = () => {
+                    currentIdx = idx;
+                    renderQuestion();
+                };
+                navGrid.appendChild(btn);
+            });
+        }
+
+        function updateNavigator() {
+            const dots = navGrid.children;
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].classList.remove('active', 'done-correct', 'done-wrong');
+                if (i === currentIdx) dots[i].classList.add('active');
+                if (userAnswers[i]) {
+                    dots[i].classList.add(userAnswers[i].isCorrect ? 'done-correct' : 'done-wrong');
+                }
+            }
+        }
+
+        function renderQuestion() {
+            const q = quizData[currentIdx];
+            document.getElementById('q-num').innerText = currentIdx + 1;
+            document.getElementById('q-total').innerText = quizData.length;
+            document.getElementById('q-tag').innerText = q.tag;
+            document.getElementById('progress-fill').style.width = `${((currentIdx + 1) / quizData.length) * 100}%`;
+            document.getElementById('question-title').innerText = q.question;
+
+            const passageBox = document.getElementById('passage-box');
+            if (q.passage && q.passage.trim() !== '') {
+                document.getElementById('passage-content').innerText = q.passage;
+                passageBox.classList.remove('hidden');
+            } else {
+                passageBox.classList.add('hidden');
+            }
+
+            let opts = userAnswers[currentIdx]
+                ? userAnswers[currentIdx].shuffledOptions
+                : [...q.options].sort(() => Math.random() - 0.5);
+
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            const keys = ['A', 'B', 'C', 'D'];
+
+            opts.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="option-key">${keys[idx]}</span><span>${opt.text}</span>`;
+
+                if (userAnswers[currentIdx]) {
+                    btn.disabled = true;
+                    if (opt.isCorrect) btn.classList.add('correct');
+                    else if (idx === userAnswers[currentIdx].selectedIdx) btn.classList.add('wrong');
+                } else {
+                    btn.onclick = () => selectAnswer(idx, opts);
+                }
+                optionsList.appendChild(btn);
+            });
+
+            const expBox = document.getElementById('explanation-box');
+            if (userAnswers[currentIdx]) {
+                const chosen = opts[userAnswers[currentIdx].selectedIdx];
+                document.getElementById('explanation-text').innerText = chosen.rationale;
+                expBox.classList.remove('hidden');
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            document.getElementById('prev-btn').disabled = currentIdx === 0;
+            document.getElementById('next-btn').innerText = currentIdx === quizData.length - 1 ? 'Selesai ✓' : 'Next →';
+
+            updateNavigator();
+        }
+
+        function selectAnswer(selectedIdx, opts) {
+            if (userAnswers[currentIdx]) return;
+            const isCorrect = opts[selectedIdx].isCorrect;
+            userAnswers[currentIdx] = { selectedIdx, isCorrect, shuffledOptions: opts };
+
+            if (isCorrect) { score++; streak++; }
+            else { streak = 0; }
+
+            document.getElementById('live-score').innerText = score;
+            document.getElementById('streak-count').innerText = streak;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentIdx < quizData.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${score} / ${quizData.length}`;
+
+            const pct = (score / quizData.length) * 100;
+            let msg = '';
+            if (pct >= 85) msg = 'Mantap! Pemahamanmu terhadap 25 materi kisi-kisi sudah sangat matang. Siap hadapi ASAS!';
+            else if (pct >= 70) msg = 'Bagus! Hasilmu sudah cukup kuat, tinggal review sedikit bagian yang masih keliru.';
+            else msg = 'Jangan menyerah! Cek lagi pembahasan tiap soal dan ulangi kuisnya biar makin lancar.';
+
+            document.getElementById('result-msg').innerText = msg;
+        }
+
+        function reviewQuiz() {
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentIdx = 0;
+            renderQuestion();
+        }
+
+        function restartQuiz() {
+            currentIdx = 0;
+            score = 0;
+            streak = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            document.getElementById('live-score').innerText = 0;
+            document.getElementById('streak-count').innerText = 0;
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            buildNavigator();
+            renderQuestion();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (quizScreen.classList.contains('hidden')) return;
+            if (['1', '2', '3', '4'].includes(e.key)) {
+                const idx = parseInt(e.key) - 1;
+                const btns = document.getElementById('options-list').children;
+                if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+            } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+                nextQuestion();
+            } else if (e.key === 'ArrowLeft') {
+                prevQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
